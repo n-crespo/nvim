@@ -1495,6 +1495,7 @@ return {
             "--query-driver=/usr/bin/gcc",
           },
         },
+        lua_ls = { enabled = false }, -- TEMP: flip to true to re-enable lua_ls
         -- some python things
         -- ruff = { enabled = false },
         -- basedpyright = {
