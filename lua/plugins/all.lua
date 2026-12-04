@@ -864,6 +864,7 @@ return {
         matlab = { glyph = "", hl = "MiniIconsRed" },
         c = { glyph = "", hl = "MiniIconsBlue" },
         plan = { glyph = "", hl = "MiniIconsRed" },
+        qml = { glyph = "", hl = "MiniIconsGreen" }, -- U+F375 (same as lazygit)
       },
     },
   },
