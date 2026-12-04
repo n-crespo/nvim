@@ -39,6 +39,8 @@ opt.autochdir = false -- this breaks things
 
 if LazyVim.is_win() then
   vim.g.is_win = true
+  -- traces changes to vim.o.shell; see :ShellDebug
+  require("custom.shell_debug").setup()
 else
   vim.g.is_win = false
   opt.fileformat = "unix"
