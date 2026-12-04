@@ -238,3 +238,12 @@ vim.api.nvim_create_autocmd("TermOpen", {
     end
   end,
 })
+
+-- In :term buffers running pwsh, Ctrl+Enter sends Right arrow (accepts the suggestion)
+vim.api.nvim_create_autocmd("TermOpen", {
+  callback = function(ev)
+    if vim.api.nvim_buf_get_name(ev.buf):match("pwsh") then
+      vim.keymap.set("t", "<C-CR>", "<Right>", { buffer = ev.buf })
+    end
+  end,
+})
