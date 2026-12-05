@@ -2053,7 +2053,33 @@ return {
     end,
     keys = {
       { "<localLeader>l", false, ft = "tex" }, -- empty +vimtex group from the lazyvim extra
-      { "<leader>cp", "<cmd>VimtexView<cr>", ft = "tex", desc = "LaTeX Preview" },
+      {
+        "<leader>cp",
+        function() -- single compile, then open the viewer once it succeeds
+          if vim.fn.eval("b:vimtex.compiler.is_running()") == 1 then
+            return vim.cmd("VimtexView") -- continuous compile (R) already keeps the pdf fresh
+          end
+          local group = vim.api.nvim_create_augroup("vimtex_compile_then_view", { clear = true })
+          vim.api.nvim_create_autocmd("User", {
+            group = group,
+            pattern = "VimtexEventCompileSuccess",
+            once = true,
+            callback = function()
+              vim.api.nvim_del_augroup_by_id(group)
+              vim.cmd("VimtexView")
+            end,
+          })
+          vim.api.nvim_create_autocmd("User", {
+            group = group,
+            pattern = "VimtexEventCompileFailed",
+            once = true,
+            callback = function() vim.api.nvim_del_augroup_by_id(group) end,
+          })
+          vim.cmd("VimtexCompileSS")
+        end,
+        ft = "tex",
+        desc = "LaTeX Compile + Preview",
+      },
       { "R", "<cmd>VimtexCompile<cr>", ft = "tex", desc = "Toggle continuous compile" },
       { "]]", "<plug>(vimtex-]])", ft = "tex", mode = { "n", "x", "o" }, remap = true, desc = "Next section" },
       { "[[", "<plug>(vimtex-[[)", ft = "tex", mode = { "n", "x", "o" }, remap = true, desc = "Prev section" },
