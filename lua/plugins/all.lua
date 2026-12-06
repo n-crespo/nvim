@@ -653,6 +653,7 @@ return {
       styles = {
         scratch = { wo = { number = false, cursorline = false, statuscolumn = " ", wrap = true } },
         terminal = { wo = { winbar = "" } },
+        lazygit = { width = 0, height = 0 }, -- 0 = full editor size
         notification = { wo = { winblend = 0 } },
         border = "rounded",
       },
