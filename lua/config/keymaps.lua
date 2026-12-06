@@ -176,10 +176,18 @@ map("t", "<C-v>", "<c-\\><c-n><cmd>norm p<Cr>a", { remap = true })
 -----== MANY MODES ==-----
 --------------------------
 
-map("n", "<C-g>", function()
-  Snacks.lazygit({ cwd = LazyVim.root.git() })
-end, { desc = "Lazygit (Root Dir)" })
-map("t", "<C-g>", "<cmd>wincmd q<cr>", { desc = "Close Terminal" })
+local lazygit_term
+local function toggle_lazygit()
+  if lazygit_term and lazygit_term:win_valid() then
+    lazygit_term:hide()
+  elseif lazygit_term and lazygit_term:buf_valid() then
+    lazygit_term:focus()
+    lazygit_term:show()
+  else
+    lazygit_term = Snacks.lazygit({ cwd = LazyVim.root.git() })
+  end
+end
+map({ "n", "t" }, "<C-S-j>", toggle_lazygit, { desc = "Toggle Lazygit (single instance)" })
 
 vim.api.nvim_create_user_command("G", function()
   local pretty_path =
