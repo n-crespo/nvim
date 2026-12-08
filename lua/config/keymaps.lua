@@ -177,7 +177,19 @@ map("t", "<C-v>", "<c-\\><c-n><cmd>norm p<Cr>a", { remap = true })
 --------------------------
 
 local lazygit_term
+local function is_lazygit(t)
+  local info = t:buf_valid() and vim.b[t.buf].snacks_terminal
+  return info and type(info.cmd) == "table" and info.cmd[1] == "lazygit"
+end
 local function toggle_lazygit()
+  -- Any visible lazygit float (even one opened via <leader>gg or one whose
+  -- reference we lost) should be hidden, never duplicated.
+  for _, t in ipairs(Snacks.terminal.list()) do
+    if is_lazygit(t) and t:win_valid() then
+      lazygit_term = t
+      return t:hide()
+    end
+  end
   if lazygit_term and lazygit_term:win_valid() then
     lazygit_term:hide()
   elseif lazygit_term and lazygit_term:buf_valid() then
