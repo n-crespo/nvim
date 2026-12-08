@@ -2021,7 +2021,7 @@ return {
 
   {
     "sammaji/markdown-preview.nvim",
-    cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
+    ft = "markdown",
     init = function()
       vim.cmd([[
   function OpenMarkdownPreview (url)
@@ -2031,6 +2031,9 @@ return {
   let g:mkdp_browserfunc = 'OpenMarkdownPreview'
       ]])
     end,
+    opts = {
+      auto_close = false,
+    },
     keys = {
       {
         "<leader>cp",
@@ -2039,9 +2042,6 @@ return {
         desc = "Markdown Preview",
       },
     },
-    config = function()
-      vim.cmd([[do FileType]])
-    end,
   },
   { -- vimtex (latex)
     "lervag/vimtex",
