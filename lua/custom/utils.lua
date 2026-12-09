@@ -251,30 +251,6 @@ function M.follow_link(tab)
   end
 end
 
---- Toggles a Markdown-style checkbox on the current line.
--- If the line starts with "- ", it cycles between:
---   - "- "         → "- [ ] "
---   - "- [ ]"      → "- [x]"
---   - "- [x]"      → "- "
--- Only operates on lines that start with a dash and a space.
-function M.toggle_checkbox()
-  local line = api.nvim_get_current_line()
-  local new_line = nil
-  if line:match("^%s*%- ") then -- Ensure the line starts with a dash followed by a space
-    if line:match("^%s*%- %[%s%]") then
-      new_line = line:gsub("%[%s%]", "[x]") -- "- [ ]"  to "- [x]"
-    elseif line:match("^%s*%- %[%s*x%s*%]") then
-      new_line = line:gsub("%[%s*x%s*%]%s*", "") -- "- [x]" to "-"
-    elseif line:match("^%s*%- ") and not line:match("%[.%]") then
-      new_line = line:gsub("^(%s*%- )", "%1[ ] ") -- "-" to "- [ ]"
-    end
-    if new_line then
-      api.nvim_set_current_line(new_line)
-      return
-    end
-  end
-end
-
 -- returns true if picker is open (don't want tabline changing)
 local function picker_open()
   local P = package.loaded["snacks.picker.core.picker"]
