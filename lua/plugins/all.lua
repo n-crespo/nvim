@@ -373,27 +373,28 @@ return {
     },
     init = function()
       vim.api.nvim_create_autocmd("BufEnter", {
-        desc = "Start Mini-Files with directory",
-        once = true,
-        callback = function()
+        desc = "Load mini.files on first directory buffer",
+        callback = function(args)
           if package.loaded["mini.files"] then
-            return
-          else
-            local stats = vim.uv.fs_stat(tostring(vim.fn.argv(0)))
-            if stats and stats.type == "directory" then
-              -- wait for UIEnter so snacks has replaced vim.ui.select first;
-              -- otherwise mini.files saves the builtin and restores it on close
-              vim.api.nvim_create_autocmd("UIEnter", {
-                once = true,
-                callback = function()
-                  -- load mini.files, then let its own directory handling take
-                  -- over (it closes the directory buffer properly on exit)
-                  require("mini.files")
-                  vim.api.nvim_exec_autocmds("BufEnter", { group = "MiniFiles" })
-                end,
-              })
-            end
+            return true
           end
+          local stat = vim.uv.fs_stat(vim.api.nvim_buf_get_name(args.buf))
+          if not (stat and stat.type == "directory") then
+            return
+          end
+          -- replay BufEnter so mini.files' own directory handling takes over
+          local function load()
+            require("mini.files")
+            vim.api.nvim_exec_autocmds("BufEnter", { group = "MiniFiles", buffer = args.buf })
+          end
+          if vim.v.vim_did_enter == 1 then
+            load()
+          else
+            -- wait for UIEnter so snacks has replaced vim.ui.select first;
+            -- otherwise mini.files saves the builtin and restores it on close
+            vim.api.nvim_create_autocmd("UIEnter", { once = true, callback = load })
+          end
+          return true
         end,
       })
     end,
