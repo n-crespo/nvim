@@ -2074,7 +2074,9 @@ return {
             group = group,
             pattern = "VimtexEventCompileFailed",
             once = true,
-            callback = function() vim.api.nvim_del_augroup_by_id(group) end,
+            callback = function()
+              vim.api.nvim_del_augroup_by_id(group)
+            end,
           })
           vim.cmd("VimtexCompileSS")
         end,
