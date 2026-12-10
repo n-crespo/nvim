@@ -19,6 +19,10 @@ local supported = {
   "yaml",
 }
 
+-- files on the command line: load after first paint (VeryLazy)
+-- empty start (dashboard): wait until a real file is opened (LazyFile)
+local defer_ev = vim.fn.argc(-1) > 0 and "VeryLazy" or "LazyFile"
+
 return {
 
   -- NOTE: search for a plugin's config with <leader>fP (or just browse this file)
@@ -380,7 +384,7 @@ return {
       },
     },
   },
-  { "gitsigns.nvim", event = "VeryLazy" }, -- lazy load gitsigns
+  { "gitsigns.nvim", event = defer_ev }, -- lazy load gitsigns
   { -- mini.files (file explorer)
     "nvim-mini/mini.files",
     keys = {
@@ -1494,7 +1498,7 @@ return {
   -- LSP/LINT/FORMATTING --
   { -- lspconfig (general)
     "neovim/nvim-lspconfig",
-    event = "VeryLazy",
+    event = defer_ev,
     opts = {
       inlay_hints = { enabled = false },
       diagnostics = {
