@@ -373,12 +373,14 @@ return {
   },
   { -- gitsigns (git in statuscolumn)
     "gitsigns.nvim",
+    event = false, -- disable lazyvim load event
     opts = {
       preview_config = {
         border = "rounded",
       },
     },
   },
+  { "gitsigns.nvim", event = "VeryLazy" }, -- lazy load gitsigns
   { -- mini.files (file explorer)
     "nvim-mini/mini.files",
     keys = {
