@@ -292,6 +292,26 @@ return {
         },
       },
     },
+    config = function(_, opts)
+      if vim.o.filetype == "lazy" then -- same as LazyVim's config
+        vim.cmd([[messages clear]])
+      end
+      require("noice").setup(opts)
+
+      -- FIX: on nvim >= 0.11 noice stashes `msg_show.confirm` messages and
+      -- shows them on the *next* cmdline_show. If a confirm never gets its
+      -- prompt cmdline, the stale message pops up as an empty "Confirm" box
+      -- (title squashed to "C…") the next time `:` or `/` is pressed.
+      -- A real confirm prompt has an empty firstc, so drop the stash otherwise.
+      local Cmdline = require("noice.ui.cmdline")
+      local on_show = Cmdline.on_show
+      Cmdline.on_show = function(event, content, pos, firstc, ...)
+        if firstc ~= nil and firstc ~= "" then
+          Cmdline.confirm_message = nil
+        end
+        return on_show(event, content, pos, firstc, ...)
+      end
+    end,
     keys = {
       { "<leader>snt", false },
       { "<leader>sna", false },
