@@ -142,61 +142,34 @@ vim.api.nvim_create_autocmd({ "FileType", "BufReadCmd" }, {
   end,
 })
 
-local fts = {
-  "*.pvs",
-  "*.prl",
-  "*.prf",
-  "*.jprf",
-  "pvs-strategies",
-  "*.kyx",
-  "*.od",
-  "*.objdump",
-  "*.service",
-  "*.int",
-  ".plan",
-}
-
-vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile", "VimEnter" }, {
-  desc = "lazy-load custom filetype definitions",
-  pattern = fts,
-  callback = function(args)
-    vim.filetype.add({
-      extension = {
-        pvs = "pvs",
-        prl = "pvs",
-        prf = "pvs",
-        jprf = "json",
-        kyx = "keymaeraX",
-        od = "objdump",
-        objdump = "objdump",
-        plan = "plan",
-        int = "conf",
-        rtl = "xml",
-      },
-      filename = {
-        ["pvs-strategies"] = "lisp",
-      },
-      pattern = {
-        [".*%.service"] = "systemd",
-        ["%.objdump$"] = "objdump",
-        [".plan$"] = "plan",
-        ["%.rtl$"] = "rtl",
-      },
-    })
-
-    -- treesitter mappings
-    vim.treesitter.language.register("erlang", "pvs")
-    vim.treesitter.language.register("haskell", "keymaeraX")
-
-    -- apply detection to the buffer that triggered this
-    local ft = vim.filetype.match({ buf = args.buf })
-    if ft then
-      vim.bo[args.buf].filetype = ft
-    end
-
-    return true -- delete this autocmd!
-  end,
+-- custom filetypes. not lazy-loaded: the only cost is loading vim.filetype and
+-- vim.treesitter, which LazyVim loads during startup anyway
+vim.filetype.add({
+  extension = {
+    pvs = "pvs",
+    prl = "pvs",
+    prf = "pvs",
+    jprf = "json",
+    kyx = "keymaeraX",
+    od = "objdump",
+    objdump = "objdump",
+    plan = "plan",
+    int = "conf",
+    rtl = "xml",
+  },
+  filename = {
+    ["pvs-strategies"] = "lisp",
+    [".plan"] = "plan",
+  },
+  pattern = {
+    [".*%.service"] = "systemd",
+  },
 })
+
+-- no parsers exist for these, so borrow a close-enough grammar for highlighting
+-- (the borrowed parsers must be in nvim-treesitter's ensure_installed)
+vim.treesitter.language.register("erlang", "pvs")
+vim.treesitter.language.register("haskell", "keymaeraX")
 
 vim.api.nvim_create_autocmd("TermOpen", {
   group = vim.api.nvim_create_augroup("LazyGit Custom Close Cmd", { clear = true }),
