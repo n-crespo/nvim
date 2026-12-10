@@ -1548,7 +1548,6 @@ return {
   },
   { -- mason.nvim (package manager)
     "mason-org/mason.nvim",
-    event = "LspAttach",
     opts = {
       ui = {
         border = "rounded",
