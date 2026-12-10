@@ -1470,6 +1470,7 @@ return {
   },
   {
     "neovim/nvim-lspconfig",
+    event = false,
     opts = {
       servers = {
         marksman = {
@@ -1493,6 +1494,7 @@ return {
   -- LSP/LINT/FORMATTING --
   { -- lspconfig (general)
     "neovim/nvim-lspconfig",
+    event = "VeryLazy",
     opts = {
       inlay_hints = { enabled = false },
       diagnostics = {
