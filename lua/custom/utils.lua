@@ -87,163 +87,132 @@ function M.find_word_under_cursor()
   end
 end
 
--- https://github.com/ixru/nvim-markdown
+--- Returns the markdown link (`[text](dest)` or `![alt](dest)`) under the cursor, or nil.
 function M.find_link_under_cursor()
-  local cursor = api.nvim_win_get_cursor(0)
-  local line = fn.getline(cursor[1])
-  local column = cursor[2] + 1
-  local link_start, link_stop, text, url
-  local current_match_start = 1 -- To keep track of where to start the next search
-
+  local line = api.nvim_get_current_line()
+  local col = api.nvim_win_get_cursor(0)[2] + 1
+  local init = 1
   while true do
-    link_start, link_stop, text, url = line:find("%[([^%[%]]-)%]%(([^%)]-)%)", current_match_start)
-    if not link_start then
-      -- No more links found on this line
-      break
+    -- %b keeps brackets/parens balanced so `[a [b]](x)` and `(wiki/Foo_(bar))` work
+    local s, e = line:find("!?%b[]%b()", init)
+    if not s or s > col then
+      return nil
     end
-
-    if column >= link_start and column <= link_stop then
-      return {
-        link = "[" .. text .. "](" .. url .. ")",
-        start = link_start,
-        stop = link_stop,
-        text = text,
-        url = url,
-      }
+    if col <= e then
+      local text, dest = line:sub(s, e):match("^!?%[(.*)%]%((.*)%)$")
+      dest = vim.trim(dest)
+      -- `<dest with spaces>` or `dest "optional title"`
+      return { text = text, url = dest:match("^<(.-)>") or dest:match("^%S+") or "" }
     end
-    current_match_start = link_stop + 1 -- start looking for next match at end of current
+    init = e + 1
   end
-  return nil
 end
 
---- Follows a given path string (optionally in a new tab). Returns true if path
---- was navigated to. Works well with `opt.path:append(",**")` which improves
---- the :find command AND the native functionality of `gf`.
----
---- @param path string defaults to relative path, provide full for absolute
---- @param tab boolean? open in new tab?
---- @return boolean success if path was navigated to
-function M.follow_path(path, tab)
-  local ecmd = (tab and "tabe " or "e ")
-  path = path:gsub('^"(.-)[.,"]?$', "%1")
-  local candidates = {}
-  if path:match("^[~/]") then
-    table.insert(candidates, fn.expand(path))
-  else
-    table.insert(candidates, fn.expand("%:p:h") .. "/" .. path)
-    table.insert(candidates, vim.fn.getcwd(0, 0) .. "/" .. path)
-    table.insert(candidates, LazyVim.root() .. "/" .. path)
+--- Opens `str` with the system handler if it is a URL, returning whether it was one.
+local function open_url(str)
+  if str:match("^%a[%w+.-]*://") or str:match("^mailto:") then
+    vim.ui.open(str)
+    return true
   end
+  return false
+end
+
+--- Jumps to a line number, clamped to the buffer length.
+local function goto_line(lnum)
+  vim.cmd("normal! m'") -- so <C-o> jumps back
+  api.nvim_win_set_cursor(0, { math.max(1, math.min(lnum, api.nvim_buf_line_count(0))), 0 })
+  vim.cmd("normal! zz")
+end
+
+--- Jumps to the heading whose GitHub-style slug is `anchor`.
+local function goto_heading(anchor)
+  local parser = require("markdown-plus.headers.parser")
+  anchor = vim.uri_decode(anchor):lower()
+  for _, h in ipairs(parser.get_all_headers()) do
+    if parser.generate_slug(h.text) == anchor then
+      return goto_line(h.line_num)
+    end
+  end
+  vim.notify("Heading not found: #" .. anchor, vim.log.levels.WARN)
+end
+
+--- Opens `path` (relative to the buffer dir, cwd, or project root), returning whether it exists.
+function M.follow_path(path, tab)
+  path = path:gsub('^"(.-)[.,"]?$', "%1")
+  if path == "" then
+    return false
+  end
+  local candidates = (path:match("^[~/\\]") or path:match("^%a:[/\\]")) and { fn.expand(path) }
+    or { fn.expand("%:p:h") .. "/" .. path, fn.getcwd(0, 0) .. "/" .. path, LazyVim.root() .. "/" .. path }
   for _, p in ipairs(candidates) do
     if uv.fs_stat(p) then
-      vim.cmd(ecmd .. p)
+      vim.cmd((tab and "tabe " or "e ") .. fn.fnameescape(fn.fnamemodify(p, ":.")))
       return true
     end
   end
   return false
 end
 
---- Follow a link under the cursor. Optionally opens links in a new tab.
+--- Opens a URL, heading anchor, or file (with optional `#L10`/`#heading`), returning whether it was handled.
+local function follow_markdown_link(url, tab)
+  if open_url(url) then
+    return true
+  end
+  local path, anchor = url:match("^([^#]*)#?(.*)$")
+  if path == "" then
+    if tab then
+      vim.cmd("tabe %")
+    end
+  elseif not M.follow_path(vim.uri_decode(path), tab) then
+    return false
+  end
+  if anchor ~= "" then
+    local lnum = anchor:match("^L(%d+)") or anchor:match("^(%d+)$")
+    if lnum then
+      goto_line(tonumber(lnum))
+    else
+      goto_heading(anchor)
+    end
+  end
+  return true
+end
+
+--- Follows the markdown link, URL, or file path under the cursor (like `gf`/`gx`).
 ---
---- Combines the functionality of `gf` and `gx`, with markdown support and other
---- improvements. Inspired by http://github.com/ixru/nvim-markdown.
----
---- @param tab boolean? When true, links open in a new tab/checkboxes are toggled.
+--- @param tab boolean? open in a new tab
 function M.follow_link(tab)
-  -- don't break qflists
+  -- keep <CR> working in quickfix lists
   if vim.bo.filetype == "qf" then
     api.nvim_feedkeys(api.nvim_replace_termcodes("<CR>", true, false, true), "n", false)
     return
   end
 
-  tab = tab or false
+  local link = M.find_link_under_cursor()
+  if link and link.url ~= "" and follow_markdown_link(link.url, tab) then
+    return
+  end
+
   local word = M.find_word_under_cursor()
-  local link = M.find_link_under_cursor() -- matches []() links only
-
-  -- first try to follow a markdown formatted link
-  if word and link and link.url then
-    if link.url:match("^https?://") then
-      vim.ui.open(link.url)
-      return
-    else
-      local anchor = link.url:match("#(.+)$") or ""
-      if anchor then
-        link.url = link.url:gsub("#.+$", "")
-      end
-      -- follow anchor link if there's no URL
-      if link.url == "" then
-        -- re-open this buffer in a new tab (optionally)
-        if tab then
-          vim.cmd([[tabe %]])
-        end
-        fn.search("^#* " .. link.text) -- search for header with same text as link
-        return
-      end
-      -- try to follow a file path (assume relative since expected in markdown)
-      if M.follow_path(link.url, tab) then
-        -- First, check if it's a line number (e.g., L10 or 10)
-        local line_number_match = anchor:match("^L?(%d+)$")
-        if line_number_match then
-          local line_number = tonumber(line_number_match)
-          if line_number then
-            api.nvim_win_set_cursor(0, { line_number, 0 })
-            vim.cmd("normal! zz") -- center the cursor
-            return
-          end
-        end
-        -- Try going to anchor (file.md#my-header) (only if file is md)
-        if link.url:match(".md$") and anchor ~= "" then
-          if tab then
-            vim.cmd([[tabe %]])
-          end
-          local matches = fn.search("^#* " .. anchor:gsub("-", "[%- ]"), "w")
-          if matches > 0 then -- Only return if a match was actually found
-            vim.cmd("normal! zz") -- center the cursor
-            return
-          end
-        end
-        return
-      end
-    end
-  end
-
-  -- then try to follow non-markdown link
-  if word and word.text then
-    word.text = word.text:gsub("[.,:]$", "") -- remove trailing periods or commas
-    -- follow a bare links (not in markdown syntax)
-    if word.text:match("^https?://") then -- a URL!
-      vim.ui.open(word.text)
+  if word then
+    local text = word.text:gsub("^[<(\"']+", ""):gsub("[.,:;>)\"']+$", "")
+    if open_url(text) then
       return
     end
-
-    -- cut out possible line number(s)
-    local line_number = tonumber(word.text:match(":(%d+).*$")) or nil
-    word.text = word.text:gsub(":(%d+).*$", "")
-
-    if M.follow_path(word.text, tab) then
-      if line_number then -- a file path!
-        local success, _ = pcall(api.nvim_win_set_cursor, 0, { line_number, 0 }) -- go to line number
-        if not success then
-          vim.notify("Unable to go to line number " .. line_number, vim.log.levels.WARN)
-        end
-        api.nvim_win_set_cursor(0, { line_number, 0 }) -- go to line number
-        vim.cmd("normal! zz")
+    local path, lnum = text:match("^(.-):(%d+)")
+    if M.follow_path(path or text, tab) then
+      if lnum then
+        goto_line(tonumber(lnum))
       end
       return
     end
   end
 
-  -- fallback to using the a similar stratefy as `gf`/`gx` (works on bare links)
-  local current_word = vim.fn.expand("<cfile>")
-  if current_word ~= "" then -- cfile defaults to "", not nil!
-    if current_word:match("^https?://") then
-      vim.ui.open(current_word)
-      return
-    elseif M.follow_path(current_word, tab) then
-      return
-    end
+  -- <cfile> catches paths `find_word_under_cursor` can't, e.g. inside `(...)` or `"..."`
+  local cfile = fn.expand("<cfile>")
+  if cfile ~= "" and (open_url(cfile) or M.follow_path(cfile, tab)) then
+    return
   end
-  -- open empty tab if nothing was chosen
+
   if tab then
     vim.cmd([[tabe]])
   else
