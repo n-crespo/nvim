@@ -207,7 +207,12 @@ return {
           show_close_icon = false,
           name_formatter = function(buf)
             local name = vim.g["BufferLineCustomName" .. buf.tabnr]
-            return (name and name ~= "" and name) or (buf.name == "" and ":checkhealth") or buf.name
+            if name and name ~= "" then
+              return name
+            elseif vim.bo[buf.bufnr].filetype == "checkhealth" then
+              return ":checkhealth"
+            end
+            return buf.name
           end,
           custom_filter = function(buf_number)
             local ft = vim.api.nvim_get_option_value("filetype", { buf = buf_number })
