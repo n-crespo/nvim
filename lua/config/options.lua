@@ -30,7 +30,7 @@ opt.isfname:append("@-@")
 opt.relativenumber = false
 opt.cursorlineopt = "number,screenline" -- cursorline respects wrapped lines
 opt.spelloptions = "noplainbuffer,camel"
-opt.spellfile = vim.fn.stdpath("data") .. "/spell" .. "/en.utf-8.add"
+opt.spellfile = vim.fn.stdpath("config") .. "/spell/en.utf-8.add"
 opt.completeopt = "menu,menuone,noselect,noinsert,popup"
 opt.background = "dark"
 opt.nrformats = "unsigned"
