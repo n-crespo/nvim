@@ -1946,7 +1946,7 @@ return {
 
   -- MARKDOWN SUPPORT --
   { -- markdown-plus.nvim (better editing)
-    "yousefhadder/markdown-plus.nvim",
+    "n-crespo/markdown-plus.nvim",
     ft = { "markdown", "text", "txt" },
     opts = {
       filetypes = { "markdown", "text", "txt" },
