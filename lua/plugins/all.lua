@@ -1968,7 +1968,26 @@ return {
       { "<C-x>", function() require("markdown-plus").format.toggle_format_word("strikethrough") end, buffer = true, ft = "markdown", mode = "n", desc = "(markdown) Toggle Strikethrough" },
       { "<C-\\>", function() require("markdown-plus").format.clear_formatting_word() end, buffer = true, ft = "markdown", mode = "n", desc = "Clear Formatting"},
       { "<C-\\>", function() require("markdown-plus").format.clear_formatting() end, buffer = true, ft = "markdown", mode = "v", desc = "Clear Formatting" },
-      { "<S-Tab>", function() require("markdown-plus").list.handle_shift_tab() end, buffer = true, ft = "markdown", mode = "i", desc = "(markdown) Un-Indent" },
+      {
+        "<S-Tab>",
+        function()
+          -- this can replace blink's mapping, so handle snippets here too
+          local cmp = require("blink.cmp")
+          if cmp.snippet_active({ direction = -1 }) then
+            cmp.snippet_backward()
+            return ""
+          elseif require("markdown-plus").in_list_context("indent") then
+            return "<Plug>(MarkdownPlusListOutdent)"
+          end
+          return "<S-Tab>"
+        end,
+        expr = true,
+        remap = true, -- needed for <Plug> to expand
+        buffer = true,
+        ft = "markdown",
+        mode = "i",
+        desc = "(markdown) Un-Indent",
+      },
       {
         "<Tab>",
         function()
@@ -1977,15 +1996,18 @@ return {
           local cmp = require("blink.cmp")
           if cmp.is_visible() then
             cmp.select_and_accept()
-          elseif cmp.snippet_active() then
+            return ""
+          elseif cmp.snippet_active({ direction = 1 }) then
             cmp.snippet_forward()
-          elseif require("markdown-plus").list.parse_list_line(vim.api.nvim_get_current_line(), vim.fn.line(".")) then
-            require("markdown-plus").list.handle_tab()
-          else
-            -- not in a list: insert a plain tab (markdown-plus's own fallback re-runs blink's mapping)
-            vim.api.nvim_feedkeys(vim.keycode("<Tab>"), "n", false)
+            return ""
+          elseif require("markdown-plus").in_list_context("indent") then -- false inside code fences
+            return "<Plug>(MarkdownPlusListIndent)"
           end
+          -- rhs starting with the lhs isn't remapped, so this is a literal tab despite remap = true
+          return "<Tab>"
         end,
+        expr = true,
+        remap = true, -- needed for <Plug> to expand
         buffer = true,
         ft = "markdown",
         mode = "i",
