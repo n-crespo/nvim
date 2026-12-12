@@ -956,6 +956,7 @@ return {
     "chrisgrieser/nvim-origami",
     event = "LazyFile",
     opts = {
+      pauseFoldsOnSearch = false,
       foldtext = {
         lineCount = {
           template = " %d",
