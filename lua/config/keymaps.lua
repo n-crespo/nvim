@@ -569,7 +569,7 @@ local runners = {
   autohotkey = { cmd = "start", term = false },
   typst = { cmd = "typst compile", term = false },
   tex = { cmd = "latexmk -pdf -cd -interaction=nonstopmode", term = false }, -- -cd: output next to the .tex file
-  tla = { cmd = "java -XX:+UseParallelGC -jar C:/Tools/tla/tla2tools.jar", plain = true }, -- tlc model checker (needs a .cfg)
+  tla = { cmd = "java -XX:+UseParallelGC -jar C:/Tools/tla/tla2tools.jar", plain = true, ft = "tlc" }, -- tlc model checker (needs a .cfg)
   markdown = { cmd = "pandoc -V geometry:margin=1in % -o %<.pdf && " .. opener .. " %<.pdf", term = false },
 }
 
@@ -669,6 +669,8 @@ local function run_current_file()
 
     -- run the command
     if runner.plain then
+      vim.b[buf].runner_dir = vim.fs.dirname(path)
+      vim.bo[buf].filetype = runner.ft or ""
       run_in_buffer(full_cmd, buf)
     else
       vim.fn.jobstart(full_cmd, { term = true })
