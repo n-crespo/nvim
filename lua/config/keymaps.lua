@@ -569,7 +569,11 @@ local runners = {
   autohotkey = { cmd = "start", term = false },
   typst = { cmd = "typst compile", term = false },
   tex = { cmd = "latexmk -pdf -cd -interaction=nonstopmode", term = false }, -- -cd: output next to the .tex file
-  tla = { cmd = "java -XX:+UseParallelGC -jar C:/Tools/tla/tla2tools.jar", plain = true, ft = "tlc" }, -- tlc model checker (needs a .cfg)
+  tla = { -- tlc model checker (needs a .cfg), generated files go in .tlc/ next to the spec
+    cmd = 'java -XX:+UseParallelGC -jar C:/Tools/tla/tla2tools.jar -metadir "%:h/.tlc" -teSpecOutDir "%:h/.tlc" %',
+    plain = true,
+    ft = "tlc",
+  },
   markdown = { cmd = "pandoc -V geometry:margin=1in % -o %<.pdf && " .. opener .. " %<.pdf", term = false },
 }
 
@@ -649,6 +653,9 @@ local function run_current_file()
 
   local full_cmd = runner.cmd
   if full_cmd:find("%%") then
+    full_cmd = full_cmd:gsub("%%:h", function()
+      return vim.fs.dirname(path)
+    end)
     full_cmd = full_cmd:gsub("%%<", function()
       return target
     end)
