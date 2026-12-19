@@ -569,9 +569,48 @@ local runners = {
   autohotkey = { cmd = "start", term = false },
   typst = { cmd = "typst compile", term = false },
   tex = { cmd = "latexmk -pdf -cd -interaction=nonstopmode", term = false }, -- -cd: output next to the .tex file
-  tla = { cmd = "java -XX:+UseParallelGC -jar C:/Tools/tla/tla2tools.jar" }, -- tlc model checker (needs a .cfg)
+  tla = { cmd = "java -XX:+UseParallelGC -jar C:/Tools/tla/tla2tools.jar", plain = true }, -- tlc model checker (needs a .cfg)
   markdown = { cmd = "pandoc -V geometry:margin=1in % -o %<.pdf && " .. opener .. " %<.pdf", term = false },
 }
+
+-- Stream output into a normal buffer (runners with plain = true: no input or colors).
+-- Terminal buffers hard-break long lines, here 'wrap' can be toggled with <M-z>.
+local function run_in_buffer(cmd, buf)
+  vim.wo.wrap = true
+  local function append(data)
+    if not vim.api.nvim_buf_is_valid(buf) then
+      return
+    end
+    local last = vim.api.nvim_buf_line_count(buf)
+    local lines = vim.tbl_map(function(line)
+      return (line:gsub("\r", ""))
+    end, data)
+    -- the first item continues the last line
+    lines[1] = vim.api.nvim_buf_get_lines(buf, -2, -1, false)[1] .. lines[1]
+    vim.api.nvim_buf_set_lines(buf, -2, -1, false, lines)
+    -- follow the output, unless the cursor was moved up
+    for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+      if vim.api.nvim_win_get_cursor(win)[1] == last then
+        vim.api.nvim_win_set_cursor(win, { vim.api.nvim_buf_line_count(buf), 0 })
+      end
+    end
+  end
+
+  local job = vim.fn.jobstart(cmd .. " 2>&1", {
+    on_stdout = function(_, data)
+      append(data)
+    end,
+    on_exit = function(_, code)
+      append({ "", "[Process exited " .. code .. "]" })
+    end,
+  })
+  vim.api.nvim_create_autocmd("BufWipeout", {
+    buffer = buf,
+    callback = function()
+      vim.fn.jobstop(job)
+    end,
+  })
+end
 
 local function run_current_file()
   if vim.bo.filetype == "plan" then
@@ -618,7 +657,11 @@ local function run_current_file()
     vim.api.nvim_win_set_buf(0, buf)
 
     -- run the command
-    vim.fn.jobstart(full_cmd, { term = true })
+    if runner.plain then
+      run_in_buffer(full_cmd, buf)
+    else
+      vim.fn.jobstart(full_cmd, { term = true })
+    end
 
     -- set buffer local keymaps to close/escape to normal mode
     local opts = { buffer = buf, silent = true }
