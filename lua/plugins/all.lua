@@ -898,6 +898,7 @@ return {
         c = { glyph = "", hl = "MiniIconsBlue" },
         plan = { glyph = "", hl = "MiniIconsRed" },
         qml = { glyph = "", hl = "MiniIconsGreen" }, -- U+F375 (same as lazygit)
+        tla = { glyph = "󱇯", hl = "MiniIconsAzure" }, -- U+F11EF (state machine)
       },
     },
   },
