@@ -1474,13 +1474,6 @@ return {
       dependencies_bin = { tinymist = vim.g.is_win and "tinymist.cmd" or "tinymist" },
     },
   },
-  { -- tla+ (ascii -> unicode symbols as you type, needs tla2tools >= 1.8.0)
-    "tlaplus-community/tlaplus-nvim-plugin",
-    event = { "BufReadPre *.tla", "BufNewFile *.tla" },
-    init = function()
-      vim.g.tlaplus_mappings_enable = true
-    end,
-  },
   {
     "neovim/nvim-lspconfig",
     event = false,
