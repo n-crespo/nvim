@@ -1840,6 +1840,24 @@ return {
         desc = "Toggle Comment Line",
       },
       {
+        "gcA",
+        function()
+          local line = vim.api.nvim_get_current_line()
+          local cs = require("mini.comment").get_commentstring({ vim.fn.line("."), math.max(#line, 1) })
+          local pre, suf = cs:match("^(.-)%s*%%s%s*(.-)$")
+          if not pre then
+            return ""
+          end
+          local space = line:match("%S$") and " " or ""
+          -- for comments with an end marker, put the cursor before it
+          local close = suf ~= "" and " " .. suf .. vim.keycode("<Left>"):rep(vim.fn.strchars(suf) + 1) or ""
+          return "A" .. space .. pre .. " " .. close
+        end,
+        expr = true,
+        replace_keycodes = false,
+        desc = "Add Comment at End of Line",
+      },
+      {
         "<C-/>",
         function()
           local api = vim.api
