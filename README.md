@@ -74,3 +74,8 @@ These are not installed by default but are configured to work properly if instal
 - `marksman`: LSP completion/symbols for markdown (Mason)
 - `typos-lsp`: LSP for catching/fixing typos. Also available as linter (no auto fix) (Mason)
 - `tombi`: TOML support (use instead of TOML LazyExtra, which uses unmaintained `taplo`)
+
+## Per-Machine LazyExtras
+
+Base extras are imported in [`lua/config/lazy.lua`](./lua/config/lazy.lua). Enable others
+per machine with `:LazyExtras`, which saves them to `lazyvim.json` (ignored by git).

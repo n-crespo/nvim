@@ -2,6 +2,7 @@ vim.g.mapleader = " "
 vim.g.editorconfig = true
 vim.g.maplocalleader = "\\"
 vim.g.lazyvim_python_lsp = "ty"
+vim.g.lazyvim_explorer = "neo-tree" -- disabled in all.lua, keeps snacks explorer off (mini.files instead)
 -- vim.g.lazyvim_ts_lsp = "tsgo"
 vim.g.root_spec = { ".root", { ".git", "lua" }, "lsp", "cwd" }
 vim.g.root_lsp_ignore = { "copilot", "typos_lsp" }
