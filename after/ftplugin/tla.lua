@@ -1,50 +1,34 @@
 vim.opt_local.commentstring = "\\* %s"
 vim.bo.comments = ":\\*" -- continue comments on new lines (not `(*`, pluscal code lives in those)
 
--- innermost leading /\ or \/ bullet of a line -> its byte position, symbol
-local function get_bullet(lnum)
-  local line = vim.fn.getline(lnum)
-  if line:match("^%s*\\%*") then -- comment
-    return
-  end
-  -- bullets only count at the start of a line or definition, not in `a /\ b`
-  local pos = line:match("^.-==%s*()[/\\][/\\]") or line:match("^%s*()")
-  local bullet
-  while line:match("^/\\", pos) or line:match("^\\/", pos) do
-    bullet = pos
-    pos = line:match("^..%s*()", pos)
-  end
-  if bullet then
-    return bullet, line:sub(bullet, bullet + 1)
-  end
+-- innermost /\ or \/ bullet at the start of a line or definition -> symbol ("" if none), column
+local function bullet(lnum)
+  local re = [[\v^%([^*]{-}\=\=)?\s*%(%(/\\|\\/)\s*)*\zs%(/\\|\\/)]]
+  return unpack(vim.fn.matchstrpos(vim.fn.getline(lnum), re))
 end
 
 -- line up new lines with the previous line's bullet
 function _G.tla_indent()
-  local lnum = vim.v.lnum - 1
-  local pos = get_bullet(lnum)
-  return pos and vim.fn.strdisplaywidth(vim.fn.getline(lnum):sub(1, pos - 1)) or vim.fn.indent(lnum)
+  local symbol, col = bullet(vim.v.lnum - 1)
+  return symbol ~= "" and col or vim.fn.indent(vim.v.lnum - 1)
 end
-vim.opt_local.indentexpr = "v:lua.tla_indent()"
-vim.opt_local.indentkeys = "o,O" -- only for new lines, don't re-indent while typing
+vim.bo.indentexpr = "v:lua.tla_indent()"
+vim.bo.indentkeys = "o,O"
 
--- continue bullet lists: repeat the bullet on the new line
-local function continue_list(key, lnum_offset)
-  local _, symbol = get_bullet(vim.fn.line(".") + lnum_offset)
-  return key .. (symbol and symbol .. " " or "")
+-- and repeat the bullet
+local function new_line(key, lnum)
+  local symbol = bullet(lnum)
+  return symbol ~= "" and key .. symbol .. " " or key
 end
-local expr = { buffer = true, expr = true, replace_keycodes = false }
-vim.keymap.set("n", "o", function() return continue_list("o", 0) end, expr)
-vim.keymap.set("n", "O", function() return continue_list("O", -1) end, expr)
+local opts = { buffer = true, expr = true, replace_keycodes = false }
+vim.keymap.set("n", "o", function() return new_line("o", vim.fn.line(".")) end, opts)
+vim.keymap.set("n", "O", function() return new_line("O", vim.fn.line(".") - 1) end, opts)
 vim.keymap.set("i", "<CR>", function()
-  local line, col = vim.api.nvim_get_current_line(), vim.fn.col(".")
-  if line:match("^%s*/\\%s*$") or line:match("^%s*\\/%s*$") then
+  if vim.fn.getline("."):match("^%s*[/\\][/\\]%s*$") then
     return vim.keycode("<Esc>0C") -- enter on an empty bullet ends the list
-  elseif line:sub(col):match("^%s*$") and get_bullet(vim.fn.line(".")) then
-    return continue_list("\r", 0)
   end
-  return _G.MiniPairs and MiniPairs.cr() or "\r"
-end, expr)
+  return vim.fn.col(".") == vim.fn.col("$") and new_line("\r", vim.fn.line(".")) or MiniPairs.cr()
+end, opts)
 
 -- the way back is in cfg.lua
 vim.keymap.set("n", "<leader>ch", function()
