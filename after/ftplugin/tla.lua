@@ -1,9 +1,13 @@
 vim.opt_local.commentstring = "\\* %s"
+vim.bo.comments = ":\\*" -- continue comments on new lines (not `(*`, pluscal code lives in those)
 
 -- line up new lines with the previous line's /\ or \/ bullet (the innermost one if nested)
 function _G.tla_indent()
   local lnum = vim.v.lnum - 1
   local line = vim.fn.getline(lnum)
+  if line:match("^%s*\\%*") then -- comment
+    return vim.fn.indent(lnum)
+  end
   -- bullets only count at the start of a line or definition, not in `a /\ b`
   local pos = line:match("^.-==%s*()[/\\][/\\]") or line:match("^%s*()")
   local bullet
