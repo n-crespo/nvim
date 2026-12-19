@@ -8,6 +8,7 @@ foo.*
 data
 *.DS_Store
 lazy-lock.json
+lazyvim.json
 Session.vim
 /lazyvim.json
 spell/*.spl
