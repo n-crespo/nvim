@@ -7,3 +7,16 @@ syntax match tlcError /\v^(Error: |TLC Bug: |Warning treated as error: |\*\*\* E
 syntax match tlcWarning /\v^(Warning: |\*\*\* Warnings: \d|Warnings \(\d+\) during ).*/ contains=tlcLocation
 highlight default link tlcError DiagnosticError
 highlight default link tlcWarning DiagnosticWarn
+
+syntax match tlcSuccess /^Model checking completed\. No error has been found\./
+syntax match tlcState /^State \d\+:/ nextgroup=tlcLoop skipwhite
+" how a liveness counterexample ends
+syntax match tlcLoop /Stuttering$/ contained
+syntax match tlcLoop /^Back to state.*/ contains=tlcLocation
+" progress messages that say nothing about the result
+syntax match tlcNoise /\v^(TLC2 Version |Running .*(Model-Checking|Simulation) with |Parsing file |Semantic processing of |Linting of |Starting\.\.\.|Comput(ing|ed) .*initial states|Finished computing |Implied-temporal checking|Checking .*temporal properties |Finished checking temporal |The average outdegree ).*/
+syntax match tlcNoise /\v^  (Estimates of the probability|because two distinct states|calculated \(optimistic\)|based on the actual fingerprints).*/
+highlight default link tlcSuccess DiagnosticOk
+highlight default link tlcState Title
+highlight default link tlcLoop Number
+highlight default link tlcNoise Comment
