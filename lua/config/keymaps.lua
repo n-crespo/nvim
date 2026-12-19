@@ -569,6 +569,7 @@ local runners = {
   autohotkey = { cmd = "start", term = false },
   typst = { cmd = "typst compile", term = false },
   tex = { cmd = "latexmk -pdf -cd -interaction=nonstopmode", term = false }, -- -cd: output next to the .tex file
+  tla = { cmd = "java -XX:+UseParallelGC -jar C:/Tools/tla/tla2tools.jar" }, -- tlc model checker (needs a .cfg)
   markdown = { cmd = "pandoc -V geometry:margin=1in % -o %<.pdf && " .. opener .. " %<.pdf", term = false },
 }
 
