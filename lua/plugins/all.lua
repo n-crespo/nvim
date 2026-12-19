@@ -1598,6 +1598,12 @@ return {
   { -- nvim-lint (linters)
     "mfussenegger/nvim-lint",
     event = "LazyFile",
+    opts = function(_, opts)
+      opts.linters_by_ft = opts.linters_by_ft or {}
+      opts.linters_by_ft.tla = { "sany" }
+      opts.linters = opts.linters or {}
+      opts.linters.sany = require("custom.sany")
+    end,
   },
 
   -- TEXT EDITING --
