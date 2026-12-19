@@ -1,5 +1,10 @@
 vim.opt_local.commentstring = "\\* %s"
 
+-- the way back is in cfg.lua
+vim.keymap.set("n", "<leader>ch", function()
+  vim.cmd.edit(vim.fn.fnameescape(vim.fn.expand("%:p:r") .. ".cfg"))
+end, { buffer = true, desc = "Switch to .cfg (TLA+)" })
+
 -- pretty print: <spec>.pdf next to the spec, then open it
 vim.keymap.set("n", "<leader>cp", function()
   vim.cmd("silent update")
