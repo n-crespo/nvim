@@ -1578,10 +1578,12 @@ return {
         ["cpp"] = { "clang-format" },
         ["tex"] = { "tex-fmt" },
         ["make"] = { "mbake" },
+        ["tla"] = { "tlafmt" }, -- cargo install tlafmt
         -- ["python"] = { "black" },
         -- ["zsh"] = { "beautysh" },
       },
       formatters = {
+        tlafmt = { command = "tlafmt", args = { "--stdin" } },
         beautysh = {
           append_args = { "--indent-size", "2" },
         },
