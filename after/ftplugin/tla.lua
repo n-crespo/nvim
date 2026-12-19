@@ -1,5 +1,21 @@
 vim.opt_local.commentstring = "\\* %s"
 
+-- line up new lines with the previous line's /\ or \/ bullet (the innermost one if nested)
+function _G.tla_indent()
+  local lnum = vim.v.lnum - 1
+  local line = vim.fn.getline(lnum)
+  -- bullets only count at the start of a line or definition, not in `a /\ b`
+  local pos = line:match("^.-==%s*()[/\\][/\\]") or line:match("^%s*()")
+  local bullet
+  while line:match("^/\\", pos) or line:match("^\\/", pos) do
+    bullet = pos
+    pos = line:match("^..%s*()", pos)
+  end
+  return bullet and vim.fn.strdisplaywidth(line:sub(1, bullet - 1)) or vim.fn.indent(lnum)
+end
+vim.opt_local.indentexpr = "v:lua.tla_indent()"
+vim.opt_local.indentkeys = "o,O" -- only for new lines, don't re-indent while typing
+
 -- the way back is in cfg.lua
 vim.keymap.set("n", "<leader>ch", function()
   vim.cmd.edit(vim.fn.fnameescape(vim.fn.expand("%:p:r") .. ".cfg"))
