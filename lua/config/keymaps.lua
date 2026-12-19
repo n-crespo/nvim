@@ -570,7 +570,7 @@ local runners = {
   typst = { cmd = "typst compile", term = false },
   tex = { cmd = "latexmk -pdf -cd -interaction=nonstopmode", term = false }, -- -cd: output next to the .tex file
   tla = { -- tlc model checker (needs a .cfg), generated files go in .tlc/ next to the spec
-    cmd = 'java -XX:+UseParallelGC -jar C:/Tools/tla/tla2tools.jar -metadir "%:h/.tlc" -teSpecOutDir "%:h/.tlc" %',
+    cmd = 'java -XX:+UseParallelGC -jar C:/Tools/tla/tla2tools.jar -noGenerateSpecTE -metadir "%:h/.tlc" -teSpecOutDir "%:h/.tlc" %',
     plain = true,
     ft = "tlc",
   },
@@ -669,24 +669,32 @@ local function run_current_file()
   if runner.term then
     -- make the terminal window
     vim.cmd("split")
-    local buf = vim.api.nvim_create_buf(false, true)
-    vim.api.nvim_set_option_value("bufhidden", "wipe", { buf = buf })
-    vim.api.nvim_set_option_value("buflisted", false, { buf = buf })
-    vim.api.nvim_win_set_buf(0, buf)
+    local function start(cmd)
+      local buf = vim.api.nvim_create_buf(false, true)
+      vim.api.nvim_set_option_value("bufhidden", "wipe", { buf = buf })
+      vim.api.nvim_set_option_value("buflisted", false, { buf = buf })
+      vim.api.nvim_win_set_buf(0, buf) -- wipes the previous run, which stops it
 
-    -- run the command
-    if runner.plain then
-      vim.b[buf].runner_dir = vim.fs.dirname(path)
-      vim.bo[buf].filetype = runner.ft or ""
-      run_in_buffer(full_cmd, buf)
-    else
-      vim.fn.jobstart(full_cmd, { term = true })
+      -- run the command
+      if runner.plain then
+        vim.b[buf].runner_dir = vim.fs.dirname(path)
+        vim.bo[buf].filetype = runner.ft or ""
+        run_in_buffer(cmd, buf)
+      else
+        vim.fn.jobstart(cmd, { term = true })
+      end
+
+      -- set buffer local keymaps to close/escape to normal mode
+      local opts = { buffer = buf, silent = true }
+      map("t", "<esc><esc>", [[<C-\><C-n>]], opts)
+      map("n", "q", [[<cmd>close<cr>]], opts)
+      if filetype == "tla" then
+        map("n", "T", function()
+          start((full_cmd:gsub(" %-noGenerateSpecTE", "")))
+        end, { buffer = buf, desc = "Re-run with trace files" })
+      end
     end
-
-    -- set buffer local keymaps to close/escape to normal mode
-    local opts = { buffer = buf, silent = true }
-    map("t", "<esc><esc>", [[<C-\><C-n>]], opts)
-    map("n", "q", [[<cmd>close<cr>]], opts)
+    start(full_cmd)
   else
     local task_id = "file_runner"
 
