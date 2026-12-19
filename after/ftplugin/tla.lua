@@ -1,3 +1,5 @@
+vim.opt_local.commentstring = "\\* %s"
+
 -- pretty print: <spec>.pdf next to the spec, then open it
 vim.keymap.set("n", "<leader>cp", function()
   vim.cmd("silent update")
