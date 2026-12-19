@@ -596,14 +596,25 @@ local function run_in_buffer(cmd, buf)
     end
   end
 
+  local stopped = false
   local job = vim.fn.jobstart(cmd .. " 2>&1", {
     on_stdout = function(_, data)
       append(data)
     end,
     on_exit = function(_, code)
-      append({ "", "[Process exited " .. code .. "]" })
+      if not vim.api.nvim_buf_is_valid(buf) then
+        return
+      end
+      append({ "", stopped and "[Process stopped]" or "[Process exited " .. code .. "]" })
+      local hl = stopped and "DiagnosticWarn" or code == 0 and "DiagnosticOk" or "DiagnosticError"
+      local row = vim.api.nvim_buf_line_count(buf) - 1
+      vim.hl.range(buf, vim.api.nvim_create_namespace("runner"), hl, { row, 0 }, { row, -1 })
     end,
   })
+  map("n", "<C-c>", function()
+    stopped = true
+    vim.fn.jobstop(job)
+  end, { buffer = buf, desc = "Stop runner" })
   vim.api.nvim_create_autocmd("BufWipeout", {
     buffer = buf,
     callback = function()
