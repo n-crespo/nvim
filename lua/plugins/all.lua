@@ -2082,6 +2082,9 @@ return {
         right_pad = 1,
         icons = {},
       },
+      bullet = {
+        icons = { "⦁", "⚬", "⬥", "⬦" }, -- between default ● ○ ◆ ◇ and • ◦ ▪ ▫
+      },
       checkbox = {
         checked = { icon = "", highlight = "Comment", scope_highlight = "BlinkCmpItemAbbrDeprecated" },
         unchecked = { icon = "", highlight = "Todo" },
