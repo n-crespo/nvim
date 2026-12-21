@@ -15,12 +15,13 @@ vim.g.colors_name = "macro"
 
 -- {{{
 -- stylua: ignore start
-local normalBg              = "#171717"
-local cursorlineBg          = "#1D1D1D"
-local selectionBg           = "#2e2e2e"
-local ashGrey               = "#626462"
+local normalBg              = "#151519" -- matches Windows Terminal + T3 Macro Purple
+local cursorlineBg          = "#1D1D23"
+local selectionBg           = "#2A2A33" -- separators, indent guides, whitespace
+local visualBg              = "#34344A" -- visual selection / search (same as WT selection)
+local ashGrey               = "#707278" -- comments, line numbers (was #626462, ~3:1 contrast)
 local quoteFg               = "#898989"
-local normalFg              = "#FAFAFA"
+local normalFg              = "#E6E6F0" -- softened from #FAFAFA to reduce OLED halation
 
 local brightRed            = "#C34043"
 local dimRed               = "#C4746E"
@@ -48,23 +49,24 @@ local brightPurple         = "#5F5F87"
 local dimPurple            = "#A292A3" -- used for number
 local darkPurple           = "#292E42"
 
-vim.g.terminal_color_0="#151515"
+-- keep in sync with the "Macro" scheme in D:/home/.config/wt/settings.json
+vim.g.terminal_color_0="#1D1D23"
 vim.g.terminal_color_1="#C4746E"
 vim.g.terminal_color_2="#8A9A7B"
 vim.g.terminal_color_3="#C8AE81"
 vim.g.terminal_color_4="#88a3bc"
 vim.g.terminal_color_5="#A292A3"
 vim.g.terminal_color_6="#8992A7"
-vim.g.terminal_color_7="#D6D6D6"
+vim.g.terminal_color_7="#D0D0D8"
 
-vim.g.terminal_color_8="#949494"
+vim.g.terminal_color_8="#898989"
 vim.g.terminal_color_9="#C34043"
 vim.g.terminal_color_10="#98BB6C"
 vim.g.terminal_color_11="#FF9E3B"
-vim.g.terminal_color_12="#2D4F67"
-vim.g.terminal_color_13="#5F5F87"
+vim.g.terminal_color_12="#A9C1D9"
+vim.g.terminal_color_13="#A6A6D0"
 vim.g.terminal_color_14="#949FB5"
-vim.g.terminal_color_15="#FFFFFF"
+vim.g.terminal_color_15="#F0F0F5"
 
 -- stylua: ignore end
 -- }}}
@@ -142,7 +144,7 @@ local hlgroups = {
   Title = { bold = true, fg = dimBlue },
   Underlined = { fg = brightTeal, underline = true },
   VertSplit = { link = "WinSeparator" },
-  Visual = { bg = selectionBg },
+  Visual = { bg = visualBg },
   VisualNOS = { link = "Visual" },
   WarningMsg = { fg = brightOrange },
   Whitespace = { fg = selectionBg },
