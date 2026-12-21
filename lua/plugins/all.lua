@@ -691,6 +691,13 @@ return {
       },
       lazygit = {
         config = {
+          gui = {
+            -- snacks' theme overrides lazygit/config.yml's
+            theme = {
+              cherryPickedCommitFgColor = { "blue", "reverse", "bold" },
+              cherryPickedCommitBgColor = { "default" },
+            },
+          },
           os = {
             -- required since we override `q` to close window and nvim-remote preset sends `q`
             editPreset = vim.g.is_win and "nvim" or "",
