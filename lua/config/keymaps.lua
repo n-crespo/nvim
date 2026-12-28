@@ -210,11 +210,6 @@ vim.api.nvim_create_user_command("G", function()
   vim.notify("[" .. vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), ":p:~") .. "]" .. pretty_path)
 end, { nargs = 0 })
 
-vim.api.nvim_create_user_command("C", function()
-  local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
-  vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
-end, { nargs = 0 })
-
 -- for vscode on macos (see mini.move)
 map("n", "<D-]>", "<M-]>", { remap = true })
 map("i", "<D-]>", "<M-]>", { remap = true })
