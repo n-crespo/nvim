@@ -1477,7 +1477,7 @@ return {
         },
         tinymist = {
           settings = {
-            formatterMode = "prettypst",
+            formatterMode = "disable", -- conform runs prettypst
           },
         },
       },
