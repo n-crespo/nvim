@@ -170,7 +170,6 @@ map("c", "<C-e>", "<End>")
 
 -- paste easier in terminal
 map("t", "<C-v>", "<c-\\><c-n><cmd>norm p<Cr>a", { remap = true })
-map("t", "<C-v>", "<c-\\><c-n><cmd>norm p<Cr>a", { remap = true })
 
 --------------------------
 -----== MANY MODES ==-----

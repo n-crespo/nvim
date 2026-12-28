@@ -47,16 +47,6 @@ function M.get_dir_with_fallback(filename)
   return uv.cwd() or "~" -- default to home directory
 end
 
--- returns true if neovim has been started as a man pager
-function M.is_man_pager()
-  for _, arg in ipairs(vim.v.argv) do
-    if arg == "+Man!" then
-      return true
-    end
-  end
-  return false
-end
-
 -- https://github.com/ixru/nvim-markdown
 function M.find_word_under_cursor()
   local cursor = api.nvim_win_get_cursor(0)

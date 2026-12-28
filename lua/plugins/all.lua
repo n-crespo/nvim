@@ -432,7 +432,6 @@ return {
           and not vim.endswith(fs_entry.name, ".jprf")
           and not vim.endswith(fs_entry.name, ".prf")
           and not vim.endswith(fs_entry.name, ".prf~")
-          and not vim.endswith(fs_entry.name, ".jprf")
       end
 
       local files_set_cwd = function()
@@ -1043,13 +1042,6 @@ return {
         mode = { "n", "o", "x" },
       },
       {
-        "e",
-        function()
-          require("spider").motion("e")
-        end,
-        mode = { "n", "o", "x" },
-      },
-      {
         "b",
         function()
           require("spider").motion("b")
@@ -1547,7 +1539,6 @@ return {
         width = 0.8,
         height = 0.8,
       },
-      ensure_installed = {},
     },
   },
   { -- conform.nvim (formatters)
@@ -1562,13 +1553,9 @@ return {
         ["make"] = { "mbake" },
         ["tla"] = { "tlafmt" }, -- cargo install tlafmt
         -- ["python"] = { "black" },
-        -- ["zsh"] = { "beautysh" },
       },
       formatters = {
         tlafmt = { command = "tlafmt", args = { "--stdin" } },
-        beautysh = {
-          append_args = { "--indent-size", "2" },
-        },
       },
     },
   },
