@@ -2340,7 +2340,9 @@ return {
     cond = false,
   },
 
-  -- oxfmt
+  -- oxfmt/oxlint
+  -- not using the oxc extra: it doesn't format css/html/markdown/yaml/etc,
+  -- and only starts oxlint when there's a config file
   {
     "mason-org/mason.nvim",
     opts = { ensure_installed = { "oxfmt" } },
