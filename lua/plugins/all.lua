@@ -1523,8 +1523,6 @@ return {
             { "<leader>cA", false, mode = "n" },
             { "<leader>cc", false, mode = "n" },
             { "<leader>cC", false, mode = "n" },
-            { "<M-n>", false, mode = "n" },
-            { "<M-p>", false, mode = "n" },
             -- { "<leader>cR", false, mode = "n" }, -- file rename
             -- { "]]", false, mode = "n" },
             -- { "[[", false, mode = "n" },
