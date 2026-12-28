@@ -31,7 +31,7 @@ require("lazy").setup({
     -- { import = "lazyvim.plugins.extras.formatting.black" },
     -- { import = "lazyvim.plugins.extras.lang.tailwind" },
     -- { import = "lazyvim.plugins.extras.lang.typescript" },
-    -- { import = "lazyvim.plugins.extras.lang.typescript.tsgo" },
+    -- { import = "lazyvim.plugins.extras.lang.typescript.tsc" },
     -- { import = "lazyvim.plugins.extras.lang.typst" },
     -- { import = "lazyvim.plugins.extras.linting.eslint" },
 
