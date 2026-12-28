@@ -2017,7 +2017,7 @@ return {
   { -- render-markdown.nvim (editor preview)
     "MeanderingProgrammer/render-markdown.nvim",
     dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-mini/mini.icons" }, -- if you use standalone mini plugins
-    ft = { "markdown", "norg", "rmd", "org" },
+    ft = "markdown",
     opts = {
       render_modes = { "n", "c", "i", "\x16", "t", "no", "V", "nov", "noV", "vs", "v" },
       on = {
@@ -2026,7 +2026,6 @@ return {
         clear = function() vim.wo.conceallevel = 0 end,
         -- stylua: ignore end
       },
-      file_types = { "markdown", "norg", "rmd", "org" },
       latex = { enabled = false },
       code = {
         width = "block",
