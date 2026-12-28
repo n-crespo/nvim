@@ -670,13 +670,8 @@ return {
       words = { enabled = false },
       scroll = { enabled = false },
       animate = { enabled = true },
-      quickfile = { enabled = true },
-      statuscolumn = { enabled = true },
-      input = { enabled = true },
       rename = { enabled = true },
       git = { enabled = true },
-      scope = { enabled = true },
-      notifier = { enabled = true },
       gitbrowse = { enabled = true },
       scratch = { ft = "markdown" },
       styles = {
@@ -716,13 +711,6 @@ return {
       { "<leader>dps", nil },
       { "<leader>S", nil },
       { "<leader>n", nil },
-      {
-        "<leader>un",
-        function()
-          Snacks.notifier.hide()
-        end,
-        desc = "Dismiss All Notifications",
-      },
     },
   },
   { -- snacks (dashboard)
@@ -1429,7 +1417,6 @@ return {
   { -- nvim-treesitter (syntax highlighting)
     "nvim-treesitter/nvim-treesitter",
     opts = {
-      indent = { enable = true },
       ensure_installed = {
         "comment",
         "css",
@@ -1438,7 +1425,6 @@ return {
         "git_config",
         "ssh_config",
         "todotxt",
-        "markdown",
         "zsh",
         "make",
         "cmake",
@@ -1599,7 +1585,6 @@ return {
   -- TEXT EDITING --
   { -- blink.cmp (completion menu)
     "saghen/blink.cmp",
-    event = { "InsertEnter", "CmdlineEnter" },
     -- build = "cargo build --release",
     opts = {
       cmdline = {
