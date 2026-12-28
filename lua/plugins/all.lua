@@ -811,10 +811,12 @@ return {
         win = { style = "quiet" },
         on_close = function()
           vim.cmd([[set stal=2]])
+          require("incline").enable()
         end,
         on_open = function()
           vim.cmd([[set stal=0]]) -- hide tabline/bufferline
           vim.cmd([[norm zz]]) -- center the cursor
+          require("incline").disable()
         end,
       },
     },
@@ -2366,19 +2368,6 @@ return {
     event = "LazyFile",
     dependencies = {
       { "nvim-mini/mini.icons" },
-      {
-        "folke/snacks.nvim",
-        opts = {
-          zen = {
-            on_close = function()
-              require("incline").enable()
-            end,
-            on_open = function()
-              require("incline").disable()
-            end,
-          },
-        },
-      },
     },
     opts = {
       debounce_threshold = { falling = 20, rising = 0 },
