@@ -233,8 +233,8 @@ return {
       { "<leader>bp", false },
       { "<leader>bP", false },
       { "<leader>bj", false },
-      { "<C-CR>", "<cmd>tabedit<cr>", { desc = "New Tab" } },
-      { "<C-Space>", "<cmd>tabedit<cr>", { desc = "New Tab" } },
+      { "<C-CR>", "<cmd>tabedit<cr>", desc = "New Tab" },
+      { "<C-Space>", "<cmd>tabedit<cr>", desc = "New Tab" },
       {
         "<leader>r",
         function()
@@ -1949,7 +1949,7 @@ return {
           end)
           vim.fn.setpos(".", save_cursor)
         end,
-        { desc = "Node Action" },
+        desc = "Node Action",
       },
     },
   },
